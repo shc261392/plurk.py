@@ -1,0 +1,25 @@
+# At most one version-update PR a month per ecosystem; security updates arrive as soon as they are known.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    # pyproject.toml holds ranges: only touch one when a new release falls outside of it
+    versioning-strategy: increase-if-necessary
+    open-pull-requests-limit: 3
+    groups:
+      python:
+        applies-to: version-updates
+        patterns: ["*"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
