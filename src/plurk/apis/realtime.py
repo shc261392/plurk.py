@@ -1,10 +1,13 @@
+import logging
 import re
-from typing import Optional
+from typing import Optional, Union
 
 from plurk.apis.base import BaseApi
 from plurk.exceptions import RespValidationError, validate_resp
 from plurk.models import ChannelResp, NoDataChannelResp, UserChannel
 from plurk.utils import read_jsonp
+
+logger = logging.getLogger(__name__)
 
 
 def update_new_offset(url: str, new_offset: Optional[int] = None):
@@ -16,7 +19,7 @@ def update_new_offset(url: str, new_offset: Optional[int] = None):
 
 
 class Realtime(BaseApi):
-    def get_user_channel(self):
+    def get_user_channel(self) -> UserChannel:
         """Returns the user channel info for the curren user.
 
         You'll get an URL from `/APP/Realtime/getUserChannel` and you do GET requests
@@ -33,7 +36,12 @@ class Realtime(BaseApi):
         validate_resp(resp)
         return UserChannel(**resp.json())
 
-    def get_channel_response(self, comet_channel_url: str, timeout: int = 120, new_offset: Optional[int] = None):
+    def get_channel_response(
+        self,
+        comet_channel_url: str,
+        timeout: int = 120,
+        new_offset: Optional[int] = None,
+    ) -> Union[ChannelResp, NoDataChannelResp]:
         """Read data from user channel.
 
         comet_channel_url can be retrieved by calling `get_user_channel()` method
@@ -48,5 +56,7 @@ class Realtime(BaseApi):
         jsonp_resp = read_jsonp(resp.text)
         try:
             return ChannelResp(**jsonp_resp)
-        except RespValidationError:
+        except RespValidationError as exc:
+            if 'data' in jsonp_resp:
+                logger.warning('Channel data dropped, it is not in the expected format: %s', exc)
             return NoDataChannelResp(**jsonp_resp)

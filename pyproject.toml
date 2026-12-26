@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,29 +8,43 @@ dynamic = ["version"]
 description = "A modern Plurk API 2.0 SDK for Python"
 readme = "README.md"
 keywords = ["plurk", "oauth", "SDK"]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
 ]
-requires-python = ">=3.8"
-dependencies = ["Authlib", "httpx", "pydantic<2", "python-dotenv"]
+requires-python = ">=3.11"
+dependencies = [
+    "Authlib>=1.9.1,<2",
+    "httpx2>=2.12,<3",
+    "pydantic>=2.12,<3",
+    "python-dotenv>=1.2.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/shc261392/plurk.py"
+Changelog = "https://github.com/shc261392/plurk.py/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = [
     "coverage",
-    "pytest",
-    "pytest-asyncio",
+    "polyfactory>=3",
+    "pytest>=9",
+    "pytest-asyncio>=1",
     "pytest-cov",
+    "pytest-httpx>=1",
     "pytest-mock",
-    "pytest-httpx",
-    "pydantic-factories",
+    "PyYAML",
 ]
 lint = ["flake8", "pylint", "bandit"]
-docs = ["sphinx", "sphinx-rtd-theme"]
+docs = ["myst-parser", "sphinx", "sphinx-autoapi", "sphinx-material"]
+release = ["build", "pip-audit", "twine"]
 
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -41,6 +55,12 @@ version = { attr = "plurk.__version__" }
 [tool.setuptools.packages.find]
 where = ["src"]
 exclude = ["docs", "tests"]
+
+[tool.setuptools.package-data]
+plurk = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true
@@ -65,5 +85,5 @@ disable = [
     "duplicate-code",
 ]
 
-[tool.pylint]
-extension-pkg-whitelist = "pydantic"
+[tool.pylint.main]
+extension-pkg-allow-list = "pydantic"

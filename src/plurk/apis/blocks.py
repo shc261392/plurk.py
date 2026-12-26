@@ -5,7 +5,7 @@ from plurk.utils import build_params
 
 
 class Blocks(BaseApi):
-    def get(self):
+    def get(self) -> GetBlocksResp:
         r"""Get users that are blocked by the current user.
         """
         endpoint = f'{self.client.base_url}/APP/Blocks/get'
@@ -13,7 +13,7 @@ class Blocks(BaseApi):
         validate_resp(resp)
         return GetBlocksResp(**resp.json())
 
-    def block(self, user_id: int):
+    def block(self, user_id: int) -> ActionResp:
         r"""Block a user.
         """
         endpoint = f'{self.client.base_url}/APP/Blocks/block'
@@ -22,7 +22,7 @@ class Blocks(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def unblock(self, user_id: int):
+    def unblock(self, user_id: int) -> ActionResp:
         r"""Unblock a user.
         """
         endpoint = f'{self.client.base_url}/APP/Blocks/unblock'

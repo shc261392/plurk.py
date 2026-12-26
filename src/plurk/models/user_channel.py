@@ -1,5 +1,4 @@
-from typing import List, Union
-from typing_extensions import Annotated
+from typing import Annotated, List, Union
 
 from pydantic import Field
 

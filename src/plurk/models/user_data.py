@@ -1,28 +1,28 @@
 from datetime import datetime
 from typing import Any, List, Optional
 
-from pydantic import BaseModel
+from pydantic import ConfigDict
 
 from plurk.enums import AvatarSize, Privacy, Relationship
-from plurk.models.base import RespBase
+from plurk.models.base import LenientModel, RespBase
 from plurk.utils import parse_time_validator
 
 
-class FilterSetting(BaseModel):
+class FilterSetting(LenientModel):
     porn: int
     anonymous: int
-    keywords: Optional[str]
+    keywords: Optional[str] = None
 
 
-class Anniversary(BaseModel):
-    years: Optional[int]
-    days: Optional[int]
+class Anniversary(LenientModel):
+    years: Optional[int] = None
+    days: Optional[int] = None
 
 
-class Birthday(BaseModel):
-    day: Optional[int]
-    month: Optional[int]
-    year: Optional[int]
+class Birthday(LenientModel):
+    day: Optional[int] = None
+    month: Optional[int] = None
+    year: Optional[int] = None
 
 
 class BaseUserData(RespBase):
@@ -35,9 +35,9 @@ class BaseUserData(RespBase):
     has_profile_image: int
     timeline_privacy: int
     nick_name: str
-    display_name: Optional[str]
-    date_of_birth: Optional[datetime]
-    avatar: Optional[int]
+    display_name: Optional[str] = None
+    date_of_birth: Optional[datetime] = None
+    avatar: Optional[int] = None
     gender: int
     """Gender of the user.
 
@@ -51,9 +51,9 @@ class BaseUserData(RespBase):
     dateformat: int
     default_lang: str
     friend_list_privacy: str
-    name_color: Optional[str]
-    _version: Optional[str]
-    birthday: Optional[Birthday]
+    name_color: Optional[str] = None
+    _version: Optional[str] = None
+    birthday: Optional[Birthday] = None
 
     _parse_date_of_birth = parse_time_validator('date_of_birth')
 
@@ -113,8 +113,8 @@ class BaseUserData(RespBase):
 class PublicUserData(BaseUserData):
     full_name: str
     location: str
-    timezone: Optional[str]
-    phone_verified: Optional[int]
+    timezone: Optional[str] = None
+    phone_verified: Optional[int] = None
     """Phone verification status.
 
     `None`: phone number is not set.
@@ -129,7 +129,7 @@ class PublicUserData(BaseUserData):
     `1`: show birth date but not birth year
     `2`: show all
     """
-    pinned_plurk_id: Optional[int]
+    pinned_plurk_id: Optional[int] = None
     background_id: int
     show_ads: bool
 
@@ -151,7 +151,7 @@ class UserData(PublicUserData):
     friends_count: int
     fans_count: int
     join_date: datetime
-    hide_plurks_before: Optional[Any]  # not sure; only saw None in real data
+    hide_plurks_before: Optional[Any] = None  # not sure; only saw None in real data
     privacy: Privacy
     accept_private_plurk_from: str
     post_anonymous_plurk: bool
@@ -159,16 +159,15 @@ class UserData(PublicUserData):
     setup_twitter_sync: bool
     filter: FilterSetting
     anniversary: Anniversary
-    phone_number: Optional[str]
+    phone_number: Optional[str] = None
     creature: int
-    creature_url: Optional[str]
+    creature_url: Optional[str] = None
     creature_special: int
-    creature_special_url: Optional[str]
+    creature_special_url: Optional[str] = None
 
     _parse_join_date = parse_time_validator('join_date')
 
-    class Config:
-        use_enum_values = True
+    model_config = ConfigDict(use_enum_values=True)
 
 
 class UpdateAvatarResp(PublicUserData):

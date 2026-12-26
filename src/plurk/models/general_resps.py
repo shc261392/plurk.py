@@ -17,9 +17,9 @@ class ActionResp(RespBase):
     - `/APP/Timeline/reportAbuse`
     - `/APP/Responses/responseDelete`
     """
-    success_text: Optional[str]
-    success: Optional[bool]
-    results: Optional[Dict[str, Dict]]
+    success_text: Optional[str] = None
+    success: Optional[bool] = None
+    results: Optional[Dict[str, Dict]] = None
 
-    def is_successful(self):
-        return self.success_text or self.success is not False
+    def is_successful(self) -> bool:
+        return bool(self.success_text) or self.success is not False

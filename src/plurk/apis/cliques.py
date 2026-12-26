@@ -1,11 +1,9 @@
 from typing import List
 
-from pydantic import parse_obj_as
-
 from plurk.apis.base import BaseApi
 from plurk.exceptions import validate_resp
 from plurk.models import ActionResp, PublicUserData
-from plurk.utils import build_params
+from plurk.utils import build_params, parse_resp_as
 
 
 class Cliques(BaseApi):
@@ -17,16 +15,16 @@ class Cliques(BaseApi):
         validate_resp(resp)
         return resp.json()
 
-    def get_clique(self, clique_name):
+    def get_clique(self, clique_name) -> List[PublicUserData]:
         r"""Get users in a clique.
         """
         endpoint = f'{self.client.base_url}/APP/Cliques/getClique'
         params = build_params(clique_name=clique_name)
         resp = self.client.http_client.get(endpoint, params=params)
         validate_resp(resp)
-        return parse_obj_as(List[PublicUserData], resp.json())
+        return parse_resp_as(List[PublicUserData], resp.json())
 
-    def create_clique(self, clique_name: str):
+    def create_clique(self, clique_name: str) -> ActionResp:
         r"""Create a new clique.
         """
         endpoint = f'{self.client.base_url}/APP/Cliques/createClique'
@@ -35,7 +33,7 @@ class Cliques(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def rename_clique(self, clique_name: str, new_name: str):
+    def rename_clique(self, clique_name: str, new_name: str) -> ActionResp:
         r"""Rename a clique.
         """
         endpoint = f'{self.client.base_url}/APP/Cliques/renameClique'
@@ -44,7 +42,7 @@ class Cliques(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def add(self, clique_name: str, user_id: int):
+    def add(self, clique_name: str, user_id: int) -> ActionResp:
         r"""Add a user to the clique.
         """
         endpoint = f'{self.client.base_url}/APP/Cliques/add'
@@ -53,7 +51,7 @@ class Cliques(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def remove(self, clique_name: str, user_id: int):
+    def remove(self, clique_name: str, user_id: int) -> ActionResp:
         r"""Add a user to the clique.
         """
         endpoint = f'{self.client.base_url}/APP/Cliques/remove'
