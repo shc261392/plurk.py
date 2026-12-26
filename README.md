@@ -3,8 +3,7 @@
 [![PyPI version](https://badge.fury.io/py/plurk.py.svg)](https://badge.fury.io/py/plurk.py)
 [![Python versions](https://img.shields.io/pypi/pyversions/plurk.py.svg)](https://pypi.org/project/plurk.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Build Status](https://github.com/shc261392/plurk.py/actions/workflows/python-package.yml/badge.svg)](https://github.com/shc261392/plurk.py/actions/workflows/python-package.yml)
-[![codecov](https://codecov.io/gh/shc261392/plurk.py/branch/main/graph/badge.svg)](https://codecov.io/gh/shc261392/plurk.py)
+[![CI](https://github.com/shc261392/plurk.py/actions/workflows/ci.yml/badge.svg)](https://github.com/shc261392/plurk.py/actions/workflows/ci.yml)
 
 A modern Python library for the Plurk API 2.0, providing an easy-to-use interface for both synchronous and asynchronous interactions.
 
@@ -17,7 +16,11 @@ A modern Python library for the Plurk API 2.0, providing an easy-to-use interfac
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.11, 3.12, 3.13, 3.14 or 3.15
+
+plurk.py supports the CPython versions that still get [security fixes from the Python team](https://devguide.python.org/versions/). Support for a version is dropped in the first release after its end of life. On Python 3.8 to 3.10, pip installs plurk.py 0.0.5, the last release for them.
+
+Upgrading from 0.0.5? Read the [migration notes](https://github.com/shc261392/plurk.py/blob/main/CHANGELOG.md).
 
 ## Installation
 
@@ -31,49 +34,32 @@ Follow these steps to get started with **plurk.py**.
 
 ### 1. Obtain Plurk API Credentials
 
-If you don't have a Plurk app, create one on the [App Sign Up](https.www.plurk.com/PlurkApp/create) page to get your app key and secret.
+If you don't have a Plurk app, create one on the [App Sign Up](https://www.plurk.com/PlurkApp/create) page to get your app key and secret.
 
 ### 2. Set Up Environment Variables
 
-Create a `.env` file in your project's root directory and add your Plurk app's key and secret:
+Create a `.env` file in your project's root directory and add your Plurk app's key and secret ([`.env.example`](https://github.com/shc261392/plurk.py/blob/main/.env.example) is a template):
 
 ```dotenv
-APP_KEY=<your-plurk-app-key>
-APP_SECRET=<your-plurk-app-secret>
+PLURK_APP_KEY=<your-plurk-app-key>
+PLURK_APP_SECRET=<your-plurk-app-secret>
 ```
 
-A `.env.example` file is provided as a template.
+Real environment variables work too, and win over the file. The unprefixed names `APP_KEY` and `APP_SECRET` are also accepted.
 
-### 3. Install Dependencies
-
-Install the required libraries, including `python-dotenv` for managing environment variables:
-
-```shell
-pip3 install -r requirements.txt
-```
-
-### 4. Run the Example
+### 3. Run the Example
 
 The following example demonstrates how to authenticate and access the Plurk API using **plurk.py**:
 
 ```python
-import os
-from dotenv import load_dotenv
 from plurk import Client
 
-load_dotenv()
-
-APP_KEY = os.getenv('APP_KEY')
-APP_SECRET = os.getenv('APP_SECRET')
-
-
-with Client(APP_KEY, APP_SECRET) as client:
+with Client.from_env('.env') as client:
     # Get app user's access token
     request_token = client.get_request_token()
-    auth_url = client.get_auth_url(request_token)
-    print('Plurk OAuth authorization URL (open it with browser): ', auth_url)
-    auth_code = input('Please input the authorization code retrieved from authorization URL: ')
-    client.fetch_access_token(request_token, auth_code)
+    print('Open this URL and authorize the app: ', client.get_auth_url(request_token))
+    client.fetch_access_token(request_token, input('Authorization code: '))
+    # Keep client.token and client.token_secret to skip this next time
 
     # Access Plurk API
     user_data = client.users.me()
@@ -81,7 +67,29 @@ with Client(APP_KEY, APP_SECRET) as client:
     print('Plurks created: ', user_data.plurks_count)
 ```
 
+Once you have an access token, add it to `.env` as `PLURK_TOKEN` and `PLURK_TOKEN_SECRET`, or pass it to the client:
+
+```python
+from plurk import Client, PlurkError
+
+client = Client('app key', 'app secret', token='token', token_secret='token secret')
+try:
+    client.timeline.plurk_add('Hello from plurk.py')
+except PlurkError as exc:
+    print(exc.status_code, exc)
+finally:
+    client.close()
+```
+
 For an asynchronous example, check the [async example](https://github.com/shc261392/plurk.py/blob/main/examples/async_get_plurks.py).
+
+## For Agents
+
+[AGENTS.md](https://github.com/shc261392/plurk.py/blob/main/AGENTS.md) is a short guide to the whole API, and [examples/agent_cli.py](https://github.com/shc261392/plurk.py/blob/main/examples/agent_cli.py) runs without an account:
+
+```shell
+python examples/agent_cli.py --offline timeline --limit 2
+```
 
 ## Development
 
@@ -93,17 +101,21 @@ make install
 
 `make install` will create a virtual environment in the `.venv` folder.
 
-To run the test suite:
+Checks and releases are run by hand. CI only does a quick check that is limited to 120 seconds.
 
 ```shell
-make test
+make test    # test suite with coverage
+make check   # lint, tests and known vulnerabilities: run it before a release
+make build   # build and verify dist/. Publishes nothing
 ```
+
+To publish: update `__version__` and `CHANGELOG.md`, run `make check build`, then `.venv_test/bin/twine upload dist/*`.
 
 ## Dependencies
 
 **plurk.py** relies on these excellent libraries:
 
-- [Authlib](https://github.com/lepture/authlib) for OAuth, using a [forked version](https://github.com/shc261392/authlib).
-- [httpx](https://github.com/encode/httpx) for both synchronous and asynchronous HTTP requests.
+- [Authlib](https://github.com/lepture/authlib) for OAuth. The official release: the fork used before 0.1.0 is gone.
+- [httpx2](https://github.com/pydantic/httpx2) for both synchronous and asynchronous HTTP requests.
 - [pydantic](https://github.com/pydantic/pydantic) for data models with robust typing and validation.
-- [python-dotenv](https://github.com/theskumar/python-dotenv) for managing environment variables.
+- [python-dotenv](https://github.com/theskumar/python-dotenv) for reading `.env` files.

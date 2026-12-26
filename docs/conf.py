@@ -9,7 +9,7 @@
 project = 'plurk.py'
 copyright = '2023, James Chien'
 author = 'James Chien'
-release = 'v0.0.1'
+release = 'v0.1.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
