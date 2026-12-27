@@ -7,7 +7,7 @@ from plurk.utils import build_params
 
 
 class UserSearch(BaseApi):
-    async def search(self, query: str, offset: Optional[int] = None):
+    async def search(self, query: str, offset: Optional[int] = None) -> UserSearchResp:
         """Returns 10 users that match query, users are sorted by karma.
         """
         endpoint = f'{self.client.base_url}/APP/UserSearch/search'

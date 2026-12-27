@@ -12,7 +12,8 @@ class Filter(str, Enum):
     - `mentioned` (only available to premium users)
     """
     MY = 'my'
-    RESPONSED = 'responded'
+    RESPONDED = 'responded'
+    RESPONSED = RESPONDED  # misspelled name, kept for compatibility
     PRIVATE = 'private'
     FAVORITE = 'favorite'
     REPLURKED = 'replurked'

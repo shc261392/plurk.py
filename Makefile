@@ -17,10 +17,9 @@ else
 endif
 
 .PHONY: install
-install: $(VENV_PYTHON) requirements.txt
-	$(VENV_PYTHON) -m pip install -U setuptools>=64.0 pip wheel
+install: $(VENV_PYTHON)
+	$(VENV_PYTHON) -m pip install -U pip
 	$(VENV_PYTHON) -m pip install -r requirements.txt
-	$(VENV_PYTHON) -m pip install -e .
 
 $(VENV_TEST_PYTHON):
 ifneq ("$(wildcard $(VENV_TEST_PYTHON))","")
@@ -30,16 +29,16 @@ endif
 
 .PHONY: install-dev
 install-dev: $(VENV_TEST_PYTHON)
-	$(VENV_TEST_PYTHON) -m pip install -U pip setuptools wheel
-	$(VENV_TEST_PYTHON) -m pip install -e .[test,lint]
+	$(VENV_TEST_PYTHON) -m pip install -U pip
+	$(VENV_TEST_PYTHON) -m pip install -e .[test,lint,release]
 
 $(VENV_DIR)/bin/$(SPHINXBUILD): $(VENV_PYTHON)
 	$(VENV_PYTHON) -m pip install -U pip
-	$(VENV_PYTHON) -m pip install -r docs-requirements.txt
+	$(VENV_PYTHON) -m pip install -e .[docs]
 
 .PHONY: lint
 lint: install-dev
-	$(VENV_TEST_PYTHON) -m flake8 src tests
+	$(VENV_TEST_PYTHON) -m flake8 src tests examples
 	$(VENV_TEST_PYTHON) -m pylint src
 	$(VENV_TEST_PYTHON) -m bandit -r src
 
@@ -48,9 +47,25 @@ test: install-dev
 	$(VENV_TEST_PYTHON) -m coverage run --source=src -m pytest
 	$(VENV_TEST_PYTHON) -m coverage report -m
 
+# known vulnerabilities in the installed dependencies
+.PHONY: audit
+audit: install-dev
+	$(VENV_TEST_PYTHON) -m pip_audit --skip-editable
+
+# everything to run by hand before a release
+.PHONY: check
+check: lint test audit
+
+# builds and verifies dist/, publishes nothing. Upload by hand: twine upload dist/*
+.PHONY: build
+build: install-dev
+	rm -rf dist
+	$(VENV_TEST_PYTHON) -m build
+	$(VENV_TEST_PYTHON) -m twine check --strict dist/*
+
 .PHONY: docs
 docs: $(VENV_DIR)/bin/$(SPHINXBUILD)
-	cd docs && make html
+	cd docs && make html SPHINXBUILD=$(CURDIR)/$(VENV_DIR)/bin/sphinx-build
 
 .PHONY: clean
 clean:

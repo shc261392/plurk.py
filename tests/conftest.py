@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Dict, List
 
 import pytest
-from pydantic_factories import ModelFactory
+from polyfactory.factories.pydantic_factory import ModelFactory
 
 from plurk.models import (ActionResp, GetBlocksResp, GetPlurkResp,
                           GetPlurksResp, KarmaStats, OwnProfile, Plurk,
@@ -44,14 +44,14 @@ class OwnProfileFactory(ModelFactory):
 
 class PublicUserDataFactory(ModelFactory):
     __model__ = PublicUserData
-    __auto_register__ = True
+    __set_as_default_factory_for_type__ = True
 
     date_of_birth = generate_date_string
 
 
 class PlurkFactory(ModelFactory):
     __model__ = Plurk
-    __auto_register__ = True
+    __set_as_default_factory_for_type__ = True
 
     last_edited = generate_date_string
     posted = generate_date_string
@@ -67,7 +67,7 @@ class PublicProfileFactory(ModelFactory):
 
 class ResponseFactory(ModelFactory):
     __model__ = Response
-    __auto_register__ = True
+    __set_as_default_factory_for_type__ = True
 
     last_edited = generate_date_string
     posted = generate_date_string
@@ -79,7 +79,7 @@ class ResponsesGetRespFactory(ModelFactory):
 
 class SimpleUserDataFactory(ModelFactory):
     __model__ = SimpleUserData
-    __auto_register__ = True
+    __set_as_default_factory_for_type__ = True
 
     date_of_birth = generate_date_string
 
@@ -100,7 +100,7 @@ class UserChannelFactory(ModelFactory):
 
 class UserDataFactory(ModelFactory):
     __model__ = UserData
-    __auto_register__ = True
+    __set_as_default_factory_for_type__ = True
 
     date_of_birth = generate_date_string
     join_date = generate_date_string

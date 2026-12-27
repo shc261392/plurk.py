@@ -2,7 +2,7 @@
 
 Prerequisites:
 - Create a Plurk app at https://www.plurk.com/PlurkApp/create
-- Create a .env file with your APP_KEY and APP_SECRET
+- Create a .env file with PLURK_APP_KEY and PLURK_APP_SECRET
 
 What this example script does:
 1.  Loads credentials from the .env file.
@@ -16,23 +16,10 @@ What this example script does:
 5.  Prints the results.
 """
 import asyncio
-import os
-import sys
 from typing import List, cast
-
-from dotenv import load_dotenv
 
 from plurk import AsyncClient
 from plurk.models import Plurk, ResponsesGetResp
-
-load_dotenv()
-
-APP_KEY = cast(str, os.getenv('APP_KEY'))
-APP_SECRET = cast(str, os.getenv('APP_SECRET'))
-
-if not APP_KEY or not APP_SECRET:
-    print('APP_KEY and APP_SECRET must be set in your .env file.', file=sys.stderr)
-    sys.exit(1)
 
 
 async def get_responses_list(client: AsyncClient, plurks: List[Plurk]):
@@ -46,13 +33,16 @@ async def get_responses_list(client: AsyncClient, plurks: List[Plurk]):
 
 
 async def main():
-    async with AsyncClient(APP_KEY, APP_SECRET) as client:
-        # Get app user's access token
-        request_token = await client.get_request_token()
-        auth_url = client.get_auth_url(request_token)
-        print('Plurk OAuth authorization URL (open it with browser): ', auth_url)
-        auth_code = input('Please input the authorization code retrieved from authorization URL: ')
-        await client.fetch_access_token(request_token, auth_code)
+    async with AsyncClient.from_env('.env') as client:
+        if not client.token:
+            # Get app user's access token
+            request_token = await client.get_request_token()
+            auth_url = client.get_auth_url(request_token)
+            print('Plurk OAuth authorization URL (open it with browser): ', auth_url)
+            auth_code = input('Please input the authorization code retrieved from authorization URL: ')
+            await client.fetch_access_token(request_token, auth_code)
+            # Save these as PLURK_TOKEN and PLURK_TOKEN_SECRET to skip the steps above next time:
+            # client.token, client.token_secret
 
         # Get 10 plurks and get their responses asynchronously
         get_plurks_resp = await client.timeline.get_plurks(limit=10)

@@ -18,17 +18,17 @@ class Plurk(RespBase):
     content_raw: str
     qualifier: str
     posted: datetime
-    last_edited: Optional[datetime]
-    owner_id: Optional[int]
+    last_edited: Optional[datetime] = None
+    owner_id: Optional[int] = None
     user_id: int
     response_count: int
-    limited_to: Optional[Any]  # ?
-    excluded: Optional[Any]  # ?
+    limited_to: Optional[Any] = None  # ?
+    excluded: Optional[Any] = None  # ?
     lang: str
     is_unread: int
     no_comments: int
     replurked: bool
-    replurker_id: Optional[int]
+    replurker_id: Optional[int] = None
     replurkers: List[int]
     replurkers_count: int
     favorers: List[int]
@@ -37,7 +37,7 @@ class Plurk(RespBase):
     anonymous: bool
     plurk_type: int
     coins: int
-    id: Optional[int]
+    id: Optional[int] = None
     responses_seen: int
     porn: bool
     publish_to_followers: bool
@@ -45,9 +45,9 @@ class Plurk(RespBase):
     has_gift: bool
     responded: int
     mentioned: int
-    bookmark: Optional[bool]
-    qualifier_translated: Optional[str]
-    replurkable: Optional[bool]
+    bookmark: Optional[bool] = None
+    qualifier_translated: Optional[str] = None
+    replurkable: Optional[bool] = None
 
     _parse_last_edited = parse_time_validator('last_edited')
     _parse_posted = parse_time_validator('posted')

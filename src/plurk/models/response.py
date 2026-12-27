@@ -20,7 +20,7 @@ class NewResponse(RespBase):
 class Response(RespBase):
     """Data of a plurk response
     """
-    coins: Optional[int]
+    coins: Optional[int] = None
     """How many plurk coins are gifted to the response.
     """
     content: str
@@ -34,13 +34,13 @@ class Response(RespBase):
     """The response id.
     """
     lang: Language
-    last_edited: Optional[datetime]
+    last_edited: Optional[datetime] = None
     plurk_id: int
     posted: datetime
     qualifier: Qualifier
-    qualifier_translated: Optional[str]
+    qualifier_translated: Optional[str] = None
     user_id: int
-    with_random_emos: Optional[bool]
+    with_random_emos: Optional[bool] = None
 
     _parse_last_edited = parse_time_validator('last_edited')
     _parse_posted = parse_time_validator('posted')

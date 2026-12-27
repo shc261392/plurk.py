@@ -1,15 +1,15 @@
 from typing import Any, Dict, List, Optional
 
-from pydantic import parse_obj_as
-
 from plurk.async_apis.base import BaseApi
 from plurk.exceptions import validate_resp
 from plurk.models import ActionResp, PublicUserData
-from plurk.utils import build_params
+from plurk.utils import build_params, parse_resp_as
 
 
 class FriendsFans(BaseApi):
-    async def get_friends_by_offset(self, user_id: int, offset: Optional[int] = None, limit: int = 10):
+    async def get_friends_by_offset(
+        self, user_id: int, offset: Optional[int] = None, limit: int = 10
+    ) -> List[PublicUserData]:
         """Returns `user_id`'s friend list.
 
         User can toggle their friend list visibility in privacy settings. If the current user
@@ -19,9 +19,11 @@ class FriendsFans(BaseApi):
         params = build_params(user_id=user_id, offset=offset, limit=limit)
         resp = await self.client.http_client.get(endpoint, params=params)
         validate_resp(resp)
-        return parse_obj_as(List[PublicUserData], resp.json())
+        return parse_resp_as(List[PublicUserData], resp.json())
 
-    async def get_fans_by_offset(self, user_id: int, offset: Optional[int] = None, limit: int = 10):
+    async def get_fans_by_offset(
+        self, user_id: int, offset: Optional[int] = None, limit: int = 10
+    ) -> List[PublicUserData]:
         """Returns `user_id`'s fan list.
 
         User can toggle their fan list visibility in privacy settings. If the current user
@@ -31,18 +33,18 @@ class FriendsFans(BaseApi):
         params = build_params(user_id=user_id, offset=offset, limit=limit)
         resp = await self.client.http_client.get(endpoint, params=params)
         validate_resp(resp)
-        return parse_obj_as(List[PublicUserData], resp.json())
+        return parse_resp_as(List[PublicUserData], resp.json())
 
-    async def get_following_by_offset(self, offset: Optional[int] = None, limit: int = 10):
+    async def get_following_by_offset(self, offset: Optional[int] = None, limit: int = 10) -> List[PublicUserData]:
         """Returns current user's following list.
         """
         endpoint = f'{self.client.base_url}/APP/FriendsFans/getFollowingByOffset'
         params = build_params(offset=offset, limit=limit)
         resp = await self.client.http_client.get(endpoint, params=params)
         validate_resp(resp)
-        return parse_obj_as(List[PublicUserData], resp.json())
+        return parse_resp_as(List[PublicUserData], resp.json())
 
-    async def become_friend(self, friend_id: int):
+    async def become_friend(self, friend_id: int) -> ActionResp:
         """Create a friend request to `friend_id`. User with `friend_id` has to accept a friendship.
         """
         endpoint = f'{self.client.base_url}/APP/FriendsFans/becomeFriend'
@@ -51,7 +53,7 @@ class FriendsFans(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    async def remove_as_friend(self, friend_id: int):
+    async def remove_as_friend(self, friend_id: int) -> ActionResp:
         """Remove friend with ID `friend_id`. `friend_id` won't be notified.
         """
         endpoint = f'{self.client.base_url}/APP/FriendsFans/removeAsFriend'
@@ -60,7 +62,7 @@ class FriendsFans(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    async def become_fan(self, fan_id: int):
+    async def become_fan(self, fan_id: int) -> ActionResp:
         """Become fan of fan_id.
         """
         endpoint = f'{self.client.base_url}/APP/FriendsFans/becomeFan'
@@ -69,7 +71,7 @@ class FriendsFans(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    async def set_following(self, user_id: int, follow: bool):
+    async def set_following(self, user_id: int, follow: bool) -> ActionResp:
         """Update following of user_id. A user can befriend someone, but can unfollow them.
         This request is also used to stop following someone as a fan.
         """
@@ -79,7 +81,7 @@ class FriendsFans(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    async def remove_as_fan(self, user_id: int):
+    async def remove_as_fan(self, user_id: int) -> ActionResp:
         """Stop being a fan of the target user.
 
         The function is shortcut using the setFollowing endpoint, not mapping to a standalone endpoint.

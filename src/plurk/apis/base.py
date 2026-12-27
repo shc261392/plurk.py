@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from plurk.client import Client
+    from plurk.clients import Client
 
 
 class BaseApi:

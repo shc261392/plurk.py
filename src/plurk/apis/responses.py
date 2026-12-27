@@ -14,7 +14,7 @@ class Responses(BaseApi):
         from_response: Optional[int] = None,
         minimal_data: Optional[bool] = None,
         count: Optional[int] = None,
-    ):
+    ) -> ResponsesGetResp:
         """Fetches responses for plurk with `plurk_id` and some basic info about the users.
         """
         endpoint = f'{self.client.base_url}/APP/Responses/get'
@@ -28,7 +28,7 @@ class Responses(BaseApi):
         validate_resp(resp)
         return ResponsesGetResp(**resp.json())
 
-    def response_add(self, plurk_id: int, content: str, qualifier: Qualifier = Qualifier.EMPTY):
+    def response_add(self, plurk_id: int, content: str, qualifier: Qualifier = Qualifier.EMPTY) -> Response:
         """Adds a responses to `plurk_id`. Language is inherited from the plurk.
         """
         endpoint = f'{self.client.base_url}/APP/Responses/responseAdd'
@@ -41,7 +41,7 @@ class Responses(BaseApi):
         validate_resp(resp)
         return Response(**resp.json())
 
-    def response_delete(self, plurk_id: int, response_id: int):
+    def response_delete(self, plurk_id: int, response_id: int) -> ActionResp:
         """Deletes a response. A user can delete own responses or responses that are posted to own plurks.
         """
         endpoint = f'{self.client.base_url}/APP/Responses/responseDelete'

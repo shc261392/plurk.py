@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from typing import BinaryIO, Optional, Union
 
@@ -8,7 +9,7 @@ from plurk.models.user_data import Privacy, UpdateAvatarResp, UserData
 
 
 class Users(BaseApi):
-    def me(self):
+    def me(self) -> UserData:
         """Returns information about current user.
         """
         endpoint = f'{self.client.base_url}/APP/Users/me'
@@ -23,7 +24,7 @@ class Users(BaseApi):
         display_name: Optional[str] = None,
         privacy: Optional[Privacy] = None,
         date_of_birth: Optional[Union[str, datetime]] = None,
-    ):
+    ) -> UserData:
         """TODO: Question sent to official on 2022/12/17
         wait for official response to solve error
         'only verified third party app can update user info'
@@ -40,7 +41,7 @@ class Users(BaseApi):
         validate_resp(resp)
         return UserData(**resp.json())
 
-    def update_avatar(self, profile_image: Union[str, BinaryIO]):
+    def update_avatar(self, profile_image: Union[str, os.PathLike, BinaryIO]) -> UpdateAvatarResp:
         """Update a user's profile picture.
 
         The picture will be scaled down to 3 versions:
@@ -48,7 +49,7 @@ class Users(BaseApi):
         should be 195x195 pixels.
         """
         endpoint = f'{self.client.base_url}/APP/Users/updateAvatar'
-        if isinstance(profile_image, str):
+        if isinstance(profile_image, (str, os.PathLike)):
             with open(profile_image, 'rb') as file_object:
                 resp = self.client.http_client.post(
                     endpoint, files={'profile_image': ('profile_image', file_object)}
@@ -63,7 +64,7 @@ class Users(BaseApi):
         validate_resp(resp)
         return UpdateAvatarResp(**resp.json())
 
-    def get_karma_stats(self):
+    def get_karma_stats(self) -> KarmaStats:
         """Returns info about current user's karma, including current karma, karma growth,
         karma graph and the latest reason why the karma has dropped.
         """

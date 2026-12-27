@@ -1,7 +1,6 @@
-from typing import List, Union
+from typing import Annotated, List, Union
 
-from pydantic import Field, parse_obj_as
-from typing_extensions import Annotated
+from pydantic import Field
 
 from plurk.apis.base import BaseApi
 from plurk.exceptions import validate_resp
@@ -10,7 +9,7 @@ from plurk.models import (ActionResp, FriendshipAcceptedAlert,
                           MentionedAlert, MyRespondedAlert, NewFanAlert,
                           NewFriendAlert, PlurkLikedAlert, PlurkReplurkedAlert,
                           PrivatePlurkAlert)
-from plurk.utils import build_params
+from plurk.utils import build_params, parse_resp_as
 
 Alert = Annotated[
     Union[
@@ -23,23 +22,23 @@ Alert = Annotated[
 
 
 class Alerts(BaseApi):
-    def get_active(self):
+    def get_active(self) -> List[Alert]:
         """Return a JSON list of current active alerts.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/getActive'
         resp = self.client.http_client.get(endpoint)
         validate_resp(resp)
-        return parse_obj_as(List[Alert], resp.json())
+        return parse_resp_as(List[Alert], resp.json())
 
-    def get_history(self):
+    def get_history(self) -> List[Alert]:
         """Return a JSON list of past 30 alerts.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/getHistory'
         resp = self.client.http_client.get(endpoint)
         validate_resp(resp)
-        return parse_obj_as(List[Alert], resp.json())
+        return parse_resp_as(List[Alert], resp.json())
 
-    def add_as_fan(self, user_id: int):
+    def add_as_fan(self, user_id: int) -> ActionResp:
         """Accept user_id as fan.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/addAsFan'
@@ -48,7 +47,7 @@ class Alerts(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def add_all_as_fan(self):
+    def add_all_as_fan(self) -> ActionResp:
         """Accept all friendship requests as fans.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/addAllAsFan'
@@ -56,7 +55,7 @@ class Alerts(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def add_as_friend(self, user_id: int):
+    def add_as_friend(self, user_id: int) -> ActionResp:
         """Accept user_id as friend.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/addAsFriend'
@@ -65,7 +64,7 @@ class Alerts(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def add_all_as_friends(self):
+    def add_all_as_friends(self) -> ActionResp:
         """Accept all friendship requests as friends.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/addAllAsFriends'
@@ -73,7 +72,7 @@ class Alerts(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def deny_friendship(self, user_id: int):
+    def deny_friendship(self, user_id: int) -> ActionResp:
         """Accept user_id as friend.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/denyFriendship'
@@ -82,7 +81,7 @@ class Alerts(BaseApi):
         validate_resp(resp)
         return ActionResp(**resp.json())
 
-    def remove_notification(self, user_id: int):
+    def remove_notification(self, user_id: int) -> ActionResp:
         """Accept user_id as friend.
         """
         endpoint = f'{self.client.base_url}/APP/Alerts/removeNotification'

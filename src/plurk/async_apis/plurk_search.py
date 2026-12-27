@@ -7,7 +7,7 @@ from plurk.utils import build_params
 
 
 class PlurkSearch(BaseApi):
-    async def search(self, query: str, offset: Optional[int] = None):
+    async def search(self, query: str, offset: Optional[int] = None) -> PlurkSearchResp:
         """Returns the latest 20 plurks on a search term.
         """
         endpoint = f'{self.client.base_url}/APP/PlurkSearch/search'

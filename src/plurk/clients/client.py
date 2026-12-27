@@ -1,10 +1,12 @@
-from typing import Dict, TypeVar
+import warnings
+from typing import Any, Dict, TypeVar
 
-from authlib.integrations.httpx_client import OAuth1Client
+from authlib.integrations.base_client import OAuthError
 
 from plurk import apis
 from plurk.clients.base import BaseClient
-from plurk.exceptions import validate_resp
+from plurk.clients.oauth import PlurkOAuth1Client
+from plurk.exceptions import OAuthFlowError, validate_resp
 
 T = TypeVar('T')
 
@@ -12,37 +14,46 @@ T = TypeVar('T')
 class Client(BaseClient):
     """Synchronous client for Plurk API
     """
-    http_client_class = OAuth1Client
+    http_client_class = PlurkOAuth1Client
 
     def __enter__(self):
         self.setup_client()
         return self
 
     def __exit__(self, exc_type, exc_value, exc_traceback):
-        self.http_client.close()
+        self.close()
 
     def setup_client(self):
-        if self.http_client:
-            self.http_client.close()
-        self.http_client = self.http_client_class(
-            self.app_key,
-            self.app_secret,
-            self.token,
-            self.token_secret,
-        )
+        """(Re)create the HTTP client with the current credentials
+        """
+        self.close()
+        self._http_client = self._create_http_client()
 
-    def get_request_token(self):
-        return self.http_client.fetch_request_token(
-            url=f'{self.base_url}/OAuth/request_token',
-        )
+    def close(self):
+        """Close the HTTP client. Not needed when the client is used in a `with` block.
+        """
+        if self._http_client is not None:
+            self._http_client.close()
 
-    def get_auth_url(self, request_token: Dict):
+    def get_request_token(self) -> Dict[str, Any]:
+        """Start the OAuth flow. Pass the result to `get_auth_url` and `fetch_access_token`.
+        """
+        try:
+            return self.http_client.fetch_request_token(
+                url=f'{self.base_url}/OAuth/request_token',
+            )
+        except OAuthError as exc:
+            raise OAuthFlowError(exc.error, exc.description) from exc
+
+    def get_auth_url(self, request_token: Dict) -> str:
+        """Return the URL where the user authorizes the app and gets the verifier code
+        """
         return self.http_client.create_authorization_url(
             f'{self.base_url}/OAuth/authorize',
             request_token['oauth_token'],
         )
 
-    def fetch_access_token(self, request_token: Dict, oauth_verifier: str):
+    def fetch_access_token(self, request_token: Dict, oauth_verifier: str) -> Dict[str, Any]:
         """Fetch access token using request token and oauth verifier
 
         Args:
@@ -55,10 +66,13 @@ class Client(BaseClient):
         self.token = request_token['oauth_token']
         self.token_secret = request_token['oauth_token_secret']
         self.setup_client()
-        access_token = self.http_client.fetch_access_token(
-            url=f'{self.base_url}/OAuth/access_token',
-            oauth_verifier=oauth_verifier,
-        )
+        try:
+            access_token = self.http_client.fetch_access_token(
+                url=f'{self.base_url}/OAuth/access_token',
+                verifier=oauth_verifier,
+            )
+        except OAuthError as exc:
+            raise OAuthFlowError(exc.error, exc.description) from exc
         self.token = access_token['oauth_token']
         self.token_secret = access_token['oauth_token_secret']
         self.setup_client()
@@ -75,19 +89,25 @@ class Client(BaseClient):
         self.token_secret = token_secret
         self.setup_client()
 
-    def checkToken(self):
+    def check_token(self) -> Dict[str, Any]:
+        """Return info about the current access token
+        """
         endpoint = f'{self.base_url}/APP/checkToken'
         resp = self.http_client.post(endpoint)
         validate_resp(resp)
         return resp.json()
 
-    def expireToken(self):
+    def expire_token(self) -> Dict[str, Any]:
+        """Revoke the current access token
+        """
         endpoint = f'{self.base_url}/APP/expireToken'
         resp = self.http_client.post(endpoint)
         validate_resp(resp)
         return resp.json()
 
-    def checkTime(self):
+    def check_time(self) -> Dict[str, Any]:
+        """Return the server's time
+        """
         endpoint = f'{self.base_url}/APP/checkTime'
         resp = self.http_client.post(endpoint)
         validate_resp(resp)
@@ -99,54 +119,72 @@ class Client(BaseClient):
         validate_resp(resp)
         return resp.json()
 
+    def checkToken(self) -> Dict[str, Any]:
+        """Deprecated: use `check_token`
+        """
+        warnings.warn('checkToken is deprecated, use check_token', DeprecationWarning, stacklevel=2)
+        return self.check_token()
+
+    def expireToken(self) -> Dict[str, Any]:
+        """Deprecated: use `expire_token`
+        """
+        warnings.warn('expireToken is deprecated, use expire_token', DeprecationWarning, stacklevel=2)
+        return self.expire_token()
+
+    def checkTime(self) -> Dict[str, Any]:
+        """Deprecated: use `check_time`
+        """
+        warnings.warn('checkTime is deprecated, use check_time', DeprecationWarning, stacklevel=2)
+        return self.check_time()
+
     @property
-    def users(self):
+    def users(self) -> apis.Users:
         return apis.Users(self)
 
     @property
-    def profile(self):
+    def profile(self) -> apis.Profile:
         return apis.Profile(self)
 
     @property
-    def realtime(self):
+    def realtime(self) -> apis.Realtime:
         return apis.Realtime(self)
 
     @property
-    def timeline(self):
+    def timeline(self) -> apis.Timeline:
         return apis.Timeline(self)
 
     @property
-    def responses(self):
+    def responses(self) -> apis.Responses:
         return apis.Responses(self)
 
     @property
-    def friends_fans(self):
+    def friends_fans(self) -> apis.FriendsFans:
         return apis.FriendsFans(self)
 
     @property
-    def alerts(self):
+    def alerts(self) -> apis.Alerts:
         return apis.Alerts(self)
 
     @property
-    def plurk_search(self):
+    def plurk_search(self) -> apis.PlurkSearch:
         return apis.PlurkSearch(self)
 
     @property
-    def user_search(self):
+    def user_search(self) -> apis.UserSearch:
         return apis.UserSearch(self)
 
     @property
-    def emoticons(self):
+    def emoticons(self) -> apis.Emoticons:
         return apis.Emoticons(self)
 
     @property
-    def blocks(self):
+    def blocks(self) -> apis.Blocks:
         return apis.Blocks(self)
 
     @property
-    def cliques(self):
+    def cliques(self) -> apis.Cliques:
         return apis.Cliques(self)
 
     @property
-    def helpers(self):
+    def helpers(self) -> apis.Helper:
         return apis.Helper(self)

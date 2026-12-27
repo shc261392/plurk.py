@@ -4,7 +4,7 @@ from plurk.models.profile import OwnProfile, PublicProfile
 
 
 class Profile(BaseApi):
-    def get_own_profile(self):
+    def get_own_profile(self) -> OwnProfile:
         """Returns data that's private for the current user.
 
         This can be used to construct a profile and render a timeline of the latest plurks.
@@ -14,7 +14,7 @@ class Profile(BaseApi):
         validate_resp(resp)
         return OwnProfile(**resp.json())
 
-    def get_public_profile(self):
+    def get_public_profile(self) -> PublicProfile:
         """Fetches public information such as a user's public plurks and basic information.
 
         Fetches also if the current user is following the user, are friends with or is a fan.
