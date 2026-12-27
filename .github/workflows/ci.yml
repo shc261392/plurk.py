@@ -1,5 +1,5 @@
-# The only workflow: a quick check that is cut off at 120 seconds.
-# The full check (`make check`) and publishing (`make build`) are done by hand.
+# A quick check that is cut off at 120 seconds. The full check (`make check`) is run by hand.
+# Publishing: python-publish.yml, when a release is created by hand.
 name: CI
 
 on:

@@ -101,7 +101,7 @@ make install
 
 `make install` will create a virtual environment in the `.venv` folder.
 
-Checks and releases are run by hand. CI only does a quick check that is limited to 120 seconds.
+The full check is run by hand, and a release is started by hand. CI only does a quick check that is limited to 120 seconds.
 
 ```shell
 make test    # test suite with coverage
@@ -109,7 +109,14 @@ make check   # lint, tests and known vulnerabilities: run it before a release
 make build   # build and verify dist/. Publishes nothing
 ```
 
-To publish: update `__version__` and `CHANGELOG.md`, run `make check build`, then `.venv_test/bin/twine upload dist/*`.
+To publish: update `__version__` and `CHANGELOG.md`, run `make check build`, merge, and create a [GitHub release](https://github.com/shc261392/plurk.py/releases/new) whose tag is the version, such as `0.1.0`. `python-publish.yml` then uploads it to PyPI with the secret `PYPI_API_TOKEN`.
+
+The workflow also runs locally with [act](https://github.com/nektos/act), which needs Docker:
+
+```shell
+act workflow_dispatch -W .github/workflows/python-publish.yml       # builds and verifies, uploads nothing
+act release -W .github/workflows/python-publish.yml -s PYPI_API_TOKEN   # uploads to PyPI, asks for the token
+```
 
 ## Dependencies
 

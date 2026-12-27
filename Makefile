@@ -56,7 +56,7 @@ audit: install-dev
 .PHONY: check
 check: lint test audit
 
-# builds and verifies dist/, publishes nothing. Upload by hand: twine upload dist/*
+# builds and verifies dist/, publishes nothing. A GitHub release publishes, see the README
 .PHONY: build
 build: install-dev
 	rm -rf dist
