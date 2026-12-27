@@ -25,13 +25,25 @@ def test_python_versions_agree():
 
 
 def test_ci_is_one_quick_check():
-    assert [path.name for path in WORKFLOWS.iterdir()] == ['ci.yml']
+    assert sorted(path.name for path in WORKFLOWS.iterdir()) == ['ci.yml', 'python-publish.yml']
     text = (WORKFLOWS / 'ci.yml').read_text(encoding='utf-8')
     jobs = yaml.safe_load(text)['jobs']
     for job in jobs.values():
         assert job['timeout-minutes'] <= 2
         assert job['strategy']['matrix']['python-version'] == [SUPPORTED[0], SUPPORTED[-1]]
     assert 'secrets.' not in text
+
+
+def test_only_a_release_publishes():
+    workflow = yaml.safe_load((WORKFLOWS / 'python-publish.yml').read_text(encoding='utf-8'))
+    triggers = workflow[True]  # YAML 1.1 reads the key `on` as a boolean
+    assert triggers == {'release': {'types': ['published']}, 'workflow_dispatch': None}
+    assert workflow['permissions'] == {'contents': 'read'}
+    job = workflow['jobs']['deploy']
+    assert job['timeout-minutes'] <= 2
+    uploads = [step for step in job['steps'] if 'twine upload' in step.get('run', '')]
+    assert [step['if'] for step in uploads] == ["github.event_name == 'release'"]
+    assert [step for step in job['steps'] if 'secrets.' in str(step)] == uploads
 
 
 def test_dependabot():

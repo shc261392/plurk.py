@@ -88,4 +88,4 @@ Things that are easy to get wrong:
 - `tests/test_wire.py` checks what is really sent, against a local server. Extend it when you touch `clients/oauth.py`: mocked responses do not notice an empty request body.
 - Dependencies and Python versions are declared in `pyproject.toml` only. `tests/test_project.py` keeps the README and CI in line.
 - Note breaking changes in `CHANGELOG.md`.
-- Releases are manual. Never publish to PyPI or add a publishing workflow.
+- `.github/workflows/python-publish.yml` uploads to PyPI when a GitHub release is published. Never create a release, or upload, unless a maintainer asks for it: a version on PyPI can't be replaced.
